@@ -355,7 +355,11 @@ fi
 
 # Start all other rc files not listed in here
 if [ -x /etc/rc.d/rc.services ]; then
-	python3 /etc/rc.d/rc.services
+  if [ -x /bin/dash ]; then
+    /bin/dash /etc/rc.d/rc.services
+  else
+    /bin/bash /etc/rc.d/rc.services
+  fi
 fi
 
 # Start numlockx if it's activated.
