@@ -57,6 +57,16 @@ if [ -x /etc/rc.d/rc.local_shutdown ]; then
   /etc/rc.d/rc.local_shutdown stop
 fi
 
+# Stop all other services that were started by rc.services
+if [ -x /etc/rc.d/rc.services ]; then
+  echo -e "${BOLDWHITE}Stopping other services...${COLOR_RESET}"
+  if [ -x /bin/dash ]; then
+    /bin/dash /etc/rc.d/rc.services stop
+  else
+    /bin/bash /etc/rc.d/rc.services stop
+  fi
+fi
+
 # Stop the Apache web server:
 if [ -x /etc/rc.d/rc.httpd ]; then
   /etc/rc.d/rc.httpd stop

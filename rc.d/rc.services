@@ -1,13 +1,27 @@
 #!/bin/sh
 #
-# rc.services   Start any executable /etc/rc.d/rc.* script that is not
-#               already started explicitly by rc.S, rc.M or others.
+# rc.services   Start or stop any executable /etc/rc.d/rc.* script that is
+#               not already handled explicitly by rc.S, rc.M, rc.6, rc.K or
+#               others.
+#
+# Usage: rc.services start|stop
+#
+#   start  (rc.M)       Start all services in parallel, in the background.
+#   stop   (rc.6, rc.K) Stop all services in parallel and wait for them to
+#                       finish, so they shut down cleanly before the
+#                       remaining processes are killed.
 #
 # This must stay POSIX sh compatible: rc.M runs it with dash if available
 # (faster startup), falling back to bash. Filtering is done with shell
 # builtins only, so the only processes spawned are the services themselves.
 #
 # Written for Salix by: George Vlahavas <vlahavas~at~gmail~dot~com>
+
+mode=${1:-start}
+case "$mode" in
+  start|stop) ;;
+  *) echo "Usage: $0 start|stop" >&2 ; exit 1 ;;
+esac
 
 for script in /etc/rc.d/rc.* ; do
   name=${script##*/}
@@ -32,6 +46,15 @@ for script in /etc/rc.d/rc.* ; do
       continue ;;
   esac
   if [ -f "$script" ] && [ -x "$script" ]; then
-    /usr/bin/ionice -c2 -n2 sh "$script" start &
+    # Run the script directly, so that its own #! interpreter is used.
+    if [ "$mode" = "start" ]; then
+      /usr/bin/ionice -c2 -n2 "$script" start &
+    else
+      "$script" stop &
+    fi
   fi
 done
+
+if [ "$mode" = "stop" ]; then
+  wait
+fi

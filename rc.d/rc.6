@@ -90,6 +90,16 @@ if [ -x /etc/rc.d/rc.local_shutdown ]; then
   /etc/rc.d/rc.local_shutdown stop
 fi
 
+# Stop all other services that were started by rc.services
+if [ -x /etc/rc.d/rc.services ]; then
+  echo -e "${BOLDWHITE}Stopping other services...${COLOR_RESET}"
+  if [ -x /bin/dash ]; then
+    /bin/dash /etc/rc.d/rc.services stop
+  else
+    /bin/bash /etc/rc.d/rc.services stop
+  fi
+fi
+
 # Set hostname if an /etc/hostname_new file is present
 if [ -f /etc/hostname_new ]; then
   NEW_HOSTNAME=`cat /etc/hostname_new`

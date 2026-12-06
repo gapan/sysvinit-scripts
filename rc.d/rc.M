@@ -356,9 +356,9 @@ fi
 # Start all other rc files not listed in here
 if [ -x /etc/rc.d/rc.services ]; then
   if [ -x /bin/dash ]; then
-    /bin/dash /etc/rc.d/rc.services
+    /bin/dash /etc/rc.d/rc.services start
   else
-    /bin/bash /etc/rc.d/rc.services
+    /bin/bash /etc/rc.d/rc.services start
   fi
 fi
 
