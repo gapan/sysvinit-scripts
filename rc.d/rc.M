@@ -355,6 +355,7 @@ fi
 
 # Start all other rc files not listed in here
 if [ -x /etc/rc.d/rc.services ]; then
+  echo -e "${BOLDBLUE}Starting other services...${COLOR_RESET}"
   if [ -x /bin/dash ]; then
     /bin/dash /etc/rc.d/rc.services start
   else

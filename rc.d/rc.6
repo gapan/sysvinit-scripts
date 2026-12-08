@@ -45,7 +45,7 @@ case "$0" in
 		shutdown_command=reboot
 		;;
 	*)
-		echo "$0: call me as \"rc.0\" or \"rc.6\" please!"
+		echo -e "${BOLDRED}$0: call me as \"rc.0\" or \"rc.6\" please!${COLOR_RESET}"
 		exit 1
 		;;
 esac
@@ -64,9 +64,9 @@ if [ -x /sbin/hwclock -a -z "$container" ]; then
   fi
   if [ /etc/adjtime -nt /etc/hardwareclock ]; then
     if grep -q "^LOCAL" /etc/adjtime ; then
-      echo "Saving system time to the hardware clock (localtime)."
+      echo -e "${BOLDWHITE}Saving system time to the hardware clock (localtime).${COLOR_RESET}"
     else
-      echo "Saving system time to the hardware clock (UTC)."
+      echo -e "${BOLDWHITE}Saving system time to the hardware clock (UTC).${COLOR_RESET}"
     fi
     /sbin/hwclock $CLOCK_OPT --systohc
   elif grep -q "^UTC" /etc/hardwareclock 2> /dev/null ; then
@@ -86,13 +86,13 @@ fi
 
 # Run any local shutdown scripts:
 if [ -x /etc/rc.d/rc.local_shutdown ]; then
-  echo -e "${BOLDWHITE}Running local shutdown commands...${COLOR_RESET}"
+  echo -e "${BOLDBLUE}Running local shutdown commands...${COLOR_RESET}"
   /etc/rc.d/rc.local_shutdown stop
 fi
 
 # Stop all other services that were started by rc.services
 if [ -x /etc/rc.d/rc.services ]; then
-  echo -e "${BOLDWHITE}Stopping other services...${COLOR_RESET}"
+  echo -e "${BOLDBLUE}Stopping other services...${COLOR_RESET}"
   if [ -x /bin/dash ]; then
     /bin/dash /etc/rc.d/rc.services stop
   else
@@ -105,7 +105,7 @@ if [ -f /etc/hostname_new ]; then
   NEW_HOSTNAME=`cat /etc/hostname_new`
   # just make sure hostname is not empty
   if [ ! -z $NEW_HOSTNAME ]; then
-    echo -e "${BOLDWHITE}Setting hostname:${COLOR_RESET} ${NEW_HOSTNAME}"
+    echo -e "${BOLDWHITE}Setting hostname: ${BOLDGREEN}${NEW_HOSTNAME}${COLOR_RESET}"
     mv /etc/hostname_new /etc/HOSTNAME
   else
     echo -e "${BOLDRED}Hostname is empty.${COLOR_RESET}"
@@ -158,7 +158,7 @@ fi
 # unmounting NFS volumes:
 unset FUSER_DELAY
 for dir in $(/bin/mount | grep -e 'type nfs ' -e 'type nfs4 ' | sed -e 's|.* on ||g' | cut -d ' ' -f 1) ; do
-  echo "Killing processes holding NFS mount $dir open..."
+  echo -e "${BOLDMAGENTA}Killing processes holding NFS mount ${BOLDGREEN}$dir${BOLDMAGENTA} open...${COLOR_RESET}"
   # Background this to prevent fuser from also blocking shutdown:
   /usr/bin/fuser -k -M -m "$dir" &
   FUSER_DELAY=5
@@ -235,17 +235,17 @@ fi
 # Kill all remaining processes.
 OMITPIDS="$(for p in $(pgrep mdmon); do echo -o $p; done)" # Don't kill mdmon
 if [ ! "$1" = "fast" ]; then
-  echo "Sending all processes the SIGTERM signal."
+  echo -e "${BOLDMAGENTA}Sending all processes the SIGTERM signal.${COLOR_RESET}"
   /sbin/killall5 -15 $OMITPIDS
   /bin/sleep 5
-  echo "Sending all processes the SIGKILL signal."
+  echo -e "${BOLDMAGENTA}Sending all processes the SIGKILL signal.${COLOR_RESET}"
   /sbin/killall5 -9 $OMITPIDS
 fi
 
 # Try to turn off quota.
 if /bin/grep -q quota /etc/fstab ; then
   if [ -x /sbin/quotaoff -a -z "$container" ]; then
-    echo -e "${BOLDWHITE}Turning off filesystem quotas.${COLOR_RESET}"
+    echo -e "${BOLDCYAN}Turning off filesystem quotas.${COLOR_RESET}"
     /sbin/quotaoff -a
   fi
 fi
@@ -363,7 +363,7 @@ fi
 
 if [ "$container" = "lxc" ]; then
   # Confirm successful shutdown of the container:
-  echo -e "${BOLDCYAN}LXC container stopped.${COLOR_RESET}"
+  echo -e "${BOLDYELLOW}LXC container stopped.${COLOR_RESET}"
 fi
 
 # Now halt (poweroff with APM or ACPI enabled kernels) or reboot.

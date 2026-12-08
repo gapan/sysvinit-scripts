@@ -15,6 +15,26 @@
 # echo -e "${BOLDRED}This is a warning message!${COLOR_RESET}"
 # echo -e "${BOLDWHITE}Your network interface is: ${BOLDGREEN}eth0${COLOR_RESET}"
 
+# Boot and shutdown scripts (/etc/rc.d/rc.*) use the colors consistently,
+# according to what a message is about:
+#
+#   BOLDYELLOW   Boot/shutdown phase changes: "Initializing.", "Going to
+#                multi user mode.", "Rebooting.", "Powering down."
+#   BOLDCYAN     Storage: mounting/unmounting, filesystem checks, swap,
+#                LVM, LUKS, quotas.
+#   BOLDWHITE    Any other individual task: starting a daemon, configuring
+#                something (clock, kernel parameters, keymap, hostname...).
+#   BOLDBLUE     Handing over to other scripts: rc.sysvinit, rc.services,
+#                rc.local, rc.local_shutdown, the shutdown script itself.
+#   BOLDMAGENTA  Signalling or killing processes.
+#   BOLDRED      Errors and warnings that need the user's attention.
+#   BOLDGREEN    Highlighting a value (a name, device, key) inside a
+#                message, after which the message's color is resumed.
+#
+# Only the heading line of a message is colored. In "Label:  value" lines
+# only the label is colored. Details printed after a heading (commands
+# being run, progress dots, further explanation) are left uncolored.
+#
 # When this script is sourced and run, the $COLORED_SCRIPT variable will
 # determine whether the end-user sees color. For example, people running a
 # server might care less about colored scripts, but people running desktop

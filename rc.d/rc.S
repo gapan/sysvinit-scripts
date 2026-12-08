@@ -99,7 +99,7 @@ if [ -z "$container" ]; then
   # Create LVM lock/run directories:
   mkdir -p -m 0700 /run/lvm /run/lock /run/lock/lvm
   if [ -r /etc/lvmtab -o -d /etc/lvm/backup ]; then
-    echo -e "${BOLDWHITE}Initializing LVM (Logical Volume Manager):${COLOR_RESET}"
+    echo -e "${BOLDCYAN}Initializing LVM (Logical Volume Manager):${COLOR_RESET}"
     # Check for device-mapper support.
     if ! grep -wq device-mapper /proc/devices ; then
       # Try to load a device-mapper kernel module:
@@ -166,9 +166,9 @@ if [ -f /etc/crypttab -a -x /sbin/cryptsetup -a -z "$container" ]; then
     /sbin/cryptsetup status $LUKS 2>/dev/null | head -n 1 | grep -q "is active" && continue
     if /sbin/cryptsetup isLuks $DEV 2>/dev/null ; then
       if [ -z "${LUKSOPTS}" ]; then
-        echo "Unlocking LUKS encrypted volume '${LUKS}' on device '$DEV':"
+        echo -e "${BOLDCYAN}Unlocking LUKS encrypted volume ${BOLDGREEN}'${LUKS}'${BOLDCYAN} on device ${BOLDGREEN}'$DEV'${BOLDCYAN}:${COLOR_RESET}"
       else
-        echo "Unlocking LUKS encrypted volume '${LUKS}' on device '$DEV' with options '${LUKSOPTS}':"
+        echo -e "${BOLDCYAN}Unlocking LUKS encrypted volume ${BOLDGREEN}'${LUKS}'${BOLDCYAN} on device ${BOLDGREEN}'$DEV'${BOLDCYAN} with options '${LUKSOPTS}':${COLOR_RESET}"
       fi
       if [ -n "${PASS}" -a "${PASS}" != "none" ]; then
         if [ -f "${PASS}" ]; then
@@ -185,7 +185,7 @@ if [ -f /etc/crypttab -a -x /sbin/cryptsetup -a -z "$container" ]; then
     elif echo $OPTS | grep -wq swap ; then
       # If any of the volumes is to be used as encrypted swap,
       # then encrypt it using a random key and run mkswap:
-      echo "Creating encrypted swap volume '${LUKS}' on device '$DEV':"
+      echo -e "${BOLDCYAN}Creating encrypted swap volume ${BOLDGREEN}'${LUKS}'${BOLDCYAN} on device ${BOLDGREEN}'$DEV'${BOLDCYAN}:${COLOR_RESET}"
       /sbin/cryptsetup --cipher=aes --key-file=/dev/urandom --key-size=256 create $LUKS $DEV
       mkswap /dev/mapper/$LUKS
     fi
@@ -209,9 +209,9 @@ if [ -z "$container" ]; then
     . /etc/default/adjtimex
   fi
   if /sbin/adjtimex --tick $TICK --frequency $FREQ; then
-    echo "Setting the system clock rate:  /sbin/adjtimex --tick $TICK --frequency $FREQ"
+    echo -e "${BOLDWHITE}Setting the system clock rate:${COLOR_RESET}  /sbin/adjtimex --tick $TICK --frequency $FREQ"
   else
-    echo "Failed to set system clock with adjtimex, possibly invalid parameters? (TICK=$TICK FREQ=$FREQ)"
+    echo -e "${BOLDRED}Failed to set system clock with adjtimex, possibly invalid parameters? (TICK=$TICK FREQ=$FREQ)${COLOR_RESET}"
   fi
 fi
 
@@ -224,16 +224,16 @@ if [ -x /sbin/hwclock -a -z "$container" ]; then
   fi
   if [ /etc/adjtime -nt /etc/hardwareclock ]; then
     if grep -q "^LOCAL" /etc/adjtime ; then
-      echo -n -e "${BOLDRED}Setting system time from the hardware clock (localtime): ${COLOR_RESET}"
+      echo -n -e "${BOLDWHITE}Setting system time from the hardware clock (localtime): ${COLOR_RESET}"
     else
-      echo -n -e "${BOLDRED}Setting system time from the hardware clock (UTC):  ${COLOR_RESET}"
+      echo -n -e "${BOLDWHITE}Setting system time from the hardware clock (UTC):  ${COLOR_RESET}"
     fi
     /sbin/hwclock $CLOCK_OPT --hctosys
   elif grep -wq "^localtime" /etc/hardwareclock 2> /dev/null ; then
-    echo -n -e "${BOLDRED}Setting system time from the hardware clock (localtime): ${COLOR_RESET}"
+    echo -n -e "${BOLDWHITE}Setting system time from the hardware clock (localtime): ${COLOR_RESET}"
     /sbin/hwclock $CLOCK_OPT --localtime --hctosys
   else
-    echo -n -e "${BOLDRED}Setting system time from the hardware clock (UTC):  ${COLOR_RESET}"
+    echo -n -e "${BOLDWHITE}Setting system time from the hardware clock (UTC):  ${COLOR_RESET}"
     /sbin/hwclock $CLOCK_OPT --utc --hctosys
   fi
   date
@@ -246,7 +246,7 @@ if [ -z "$container" ]; then
     rm -f /fsrwtestfile
     READWRITE=yes
   else
-    echo "Testing root filesystem status:  read-only filesystem"
+    echo -e "${BOLDCYAN}Testing root filesystem status:${COLOR_RESET}  read-only filesystem"
   fi
 fi
 
@@ -260,7 +260,7 @@ if [ -z "$container" ]; then
   # If we're using F2FS for the root filesystem, don't check it as it doesn't
   # allow checking a read-only filesystem:
   if grep -q ' / f2fs ' /proc/mounts ; then
-    echo "Remounting root device with read-write enabled."
+    echo -e "${BOLDCYAN}Remounting root device with read-write enabled.${COLOR_RESET}"
     /sbin/mount -w -v -n -o remount /
   elif [ ! $READWRITE = yes ]; then
     # Check the root filesystem:
@@ -277,14 +277,14 @@ if [ -z "$container" ]; then
       # offer a chance to try to fix the problem in single-user mode:
       if [ $RETVAL -ge 4 ]; then
         echo
-        echo "***********************************************************"
+        echo -e "${BOLDRED}***********************************************************"
         echo "*** An error occurred during the root filesystem check. ***"
         echo "*** You will now be given a chance to log into the      ***"
         echo "*** system in single-user mode to fix the problem.      ***"
         echo "***                                                     ***"
         echo "*** If you are using the ext2 filesystem, running       ***"
         echo "*** 'e2fsck -v -y <partition>' might help.              ***"
-        echo "***********************************************************"
+        echo -e "***********************************************************${COLOR_RESET}"
         echo
         echo "Once you exit the single-user shell, the system will reboot."
         echo
@@ -292,29 +292,29 @@ if [ -z "$container" ]; then
         sulogin
       else # With an error code of 2 or 3, reboot the machine automatically:
         echo
-        echo "***********************************"
+        echo -e "${BOLDRED}***********************************"
         echo "*** The filesystem was changed. ***"
         echo "*** The system will now reboot. ***"
-        echo "***********************************"
+        echo -e "***********************************${COLOR_RESET}"
         echo
       fi
-      echo "Unmounting file systems."
+      echo -e "${BOLDCYAN}Unmounting file systems.${COLOR_RESET}"
       /sbin/umount -a -r
       /sbin/mount -n -o remount,ro /
-      echo "Rebooting system."
+      echo -e "${BOLDYELLOW}Rebooting system.${COLOR_RESET}"
       reboot -f
     fi
     # Remount the root filesystem in read-write mode
-  echo -e "${BOLDCYAN}Remounting root device with read-write enabled.${COLOR_RESET}"
+    echo -e "${BOLDCYAN}Remounting root device with read-write enabled.${COLOR_RESET}"
     /sbin/mount -w -v -n -o remount /
     if [ $? -gt 0 ] ; then
-      echo "${BOLDRED}FATAL:  Attempt to remount root device as read-write failed!  This is going to"
-      echo "cause serious problems.${COLOR_RESET}"
+      echo -e "${BOLDRED}FATAL:  Attempt to remount root device as read-write failed!  This is going to"
+      echo -e "cause serious problems.${COLOR_RESET}"
     fi
   else
-    echo "Testing root filesystem status:  read-write filesystem"
+    echo -e "${BOLDCYAN}Testing root filesystem status:${COLOR_RESET}  read-write filesystem"
     echo
-    echo "ERROR: Root partition has already been mounted read-write. Cannot check!"
+    echo -e "${BOLDRED}ERROR: Root partition has already been mounted read-write. Cannot check!${COLOR_RESET}"
     echo
     echo "For filesystem checking to work properly, your system must initially mount"
     echo "the root partition as read only.  If you're booting with LILO, add a line:"
@@ -365,6 +365,7 @@ if [ -x /sbin/sysctl -a -r /etc/sysctl.conf -a -z "$container" ]; then
   echo "Configuring kernel parameters:  /sbin/sysctl -e --system"
   /sbin/sysctl -e --system
 elif [ -x /sbin/sysctl -a -z "$container" ]; then
+  echo -e "${BOLDWHITE}Setting kernel runtime parameters:${COLOR_RESET}"
   echo "Configuring kernel parameters:  /sbin/sysctl -e --system"
   # Don't say "Applying /etc/sysctl.conf" or complain if the file doesn't exist
   /sbin/sysctl -e --system 2> /dev/null | grep -v "Applying /etc/sysctl.conf"

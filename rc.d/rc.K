@@ -40,7 +40,7 @@ fi
 # Try to turn off quota:
 if grep -q quota /etc/fstab ; then
   if [ -x /sbin/quotaoff ]; then
-    echo -e "${BOLDWHITE}Turning off filesystem quotas.${COLOR_RESET}"
+    echo -e "${BOLDCYAN}Turning off filesystem quotas.${COLOR_RESET}"
     /sbin/quotaoff -a
   fi
 fi
@@ -53,13 +53,13 @@ fi
 
 # Run any local shutdown scripts:
 if [ -x /etc/rc.d/rc.local_shutdown ]; then
-  echo -e "${BOLDWHITE}Running local shutdown commands...${COLOR_RESET}"
+  echo -e "${BOLDBLUE}Running local shutdown commands...${COLOR_RESET}"
   /etc/rc.d/rc.local_shutdown stop
 fi
 
 # Stop all other services that were started by rc.services
 if [ -x /etc/rc.d/rc.services ]; then
-  echo -e "${BOLDWHITE}Stopping other services...${COLOR_RESET}"
+  echo -e "${BOLDBLUE}Stopping other services...${COLOR_RESET}"
   if [ -x /bin/dash ]; then
     /bin/dash /etc/rc.d/rc.services stop
   else
@@ -86,7 +86,7 @@ fi
 # unmounting NFS volumes:
 unset FUSER_DELAY
 for dir in $(/bin/mount | grep -e 'type nfs ' -e 'type nfs4 ' | sed -e 's|.* on ||g' | cut -d ' ' -f 1) ; do
-  echo "Killing processes holding NFS mount $dir open..."
+  echo -e "${BOLDMAGENTA}Killing processes holding NFS mount ${BOLDGREEN}$dir${BOLDMAGENTA} open...${COLOR_RESET}"
   # Background this to prevent fuser from also blocking shutdown:
   /usr/bin/fuser -k -M -m "$dir" &
   FUSER_DELAY=5
